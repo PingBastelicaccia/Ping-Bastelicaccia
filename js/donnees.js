@@ -146,15 +146,15 @@ const ALBUMS = [
    legende : le texte sous la photo quand on l'agrandit. Laissé vide, c'est la légende de l'album.
    Les 4 premières photos de la liste apparaissent sur l'accueil. */
 const PHOTOS = [
-  { src: "img/galerie/image_1.jpeg", album: "competition", format: "horizontal", legende: "" },
+  { src: "img/galerie/image_1.jpeg", album: "competition", format: "horizontal", legende: "1er journée Critérium Jeune " },
   { src: "img/galerie/entrainement1.jpeg", album: "entrainement", format: "horizontal", legende: "" },
   { src: "img/galerie/entrainement2.jpeg", album: "entrainement", format: "horizontal", legende: "" },
   { src: "img/galerie/entrainement3.jpeg", album: "entrainement", format: "horizontal", legende: "" },
   { src: "img/galerie/entrainement4.jpeg", album: "entrainement", format: "horizontal", legende: "" }, 
   { src: "img/galerie/stagehallowen2.jpeg", album: "stage", format: "horizontal", legende: "Fin de stage Halloween de nos jeunes " },
   { src: "img/galerie/stagehallowen.jpeg", album: "stage", format: "horizontal", legende: "Récompense stage Halloween" },
-  { src: "img/galerie/image_2.jpeg", album: "competition", format: "horizontal", legende: "" },
-  { src: "img/galerie/image_3.jpeg", album: "competition", format: "horizontal", legende: "" },
+  { src: "img/galerie/image_2.jpeg", album: "competition", format: "horizontal", legende: "1er journée Critérium Jeune" },
+  { src: "img/galerie/image_3.jpeg", album: "competition", format: "horizontal", legende: "1er journée Critérium Jeune" },
   { src: "img/galerie/WhatsApp Image 2026-10-09 at 07.27.27.jpeg", album: "vie-du-club", format: "vertical", legende: "cadeau de la Marie de Bastelicaccia" },
-  { src: "img/galerie/image_4.jpeg", album: "competition", format: "horizontal", legende: "" }
+  { src: "img/galerie/image_4.jpeg", album: "competition", format: "horizontal", legende: "1er journée Critérium Jeune" }
 ];
