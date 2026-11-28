@@ -144,5 +144,6 @@ const PHOTOS = [
   { src: "img/galerie/image_1.jpeg", legende: "Photo du club", album: "competition" },
   { src: "img/galerie/image_2.jpeg", legende: "Photo du club", album: "competition" },
   { src: "img/galerie/image_3.jpeg", legende: "Photo du club", album: "vie-du-club" },
+  { src: "img/galerie/image_3.jpeg", legende: "Photo du club", album: "vie-du-club" },
   { src: "img/galerie/image_4.jpeg", legende: "Photo du club", album: "vie-du-club" }
 ];
