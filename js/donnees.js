@@ -146,7 +146,7 @@ const ALBUMS = [
    legende : le texte sous la photo quand on l'agrandit. Laissé vide, c'est la légende de l'album.
    Les 4 premières photos de la liste apparaissent sur l'accueil. */
 const PHOTOS = [
-  { src: "img/galerie/image_1.jpeg", album: "competition", format: "horizontal", legende: "" },
+  { src: "img/galerie/image_1.jpeg", album: "competition", format: "horizontal", legende: "jhgf" },
   { src: "img/galerie/image_2.jpeg", album: "competition", format: "horizontal", legende: "" },
   { src: "img/galerie/image_3.jpeg", album: "competition", format: "horizontal", legende: "" },
   { src: "img/galerie/WhatsApp Image 2026-10-09 at 07.27.27.jpeg", album: "vie-du-club", format: "vertical", legende: "" },
