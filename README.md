@@ -54,7 +54,7 @@ Paul ; 12
 
 Pourquoi pas un fichier JSON : une virgule oubliée suffit à casser tout le fichier, et un JSON se charge avec `fetch`, ce qui ne marche pas quand on ouvre `resultats.html` directement depuis son ordinateur. Le bloc de texte se colle sans précaution et marche partout.
 
-## Ajouter une date ou une photo
+## Ajouter une date
 
 ```js
 { date: "2027-02-27", titre: "Tournoi du club", type: "club", lieu: "Bastelicaccia", club: true },
@@ -62,18 +62,28 @@ Pourquoi pas un fichier JSON : une virgule oubliée suffit à casser tout le fic
 
 `type` : `equipes`, `individuel`, `jeunes`, `coupe` ou `club`. `club: true` fait passer la date en tête de l'accueil.
 
+## Ajouter une photo
+
+1. Dépose le fichier dans `img/galerie/` (de préférence sans espace ni accent dans le nom, JPEG de 1600 px, moins de 400 Ko).
+2. Ajoute sa ligne dans `PHOTOS` (`js/donnees.js`) :
+
 ```js
-{ src: "img/galerie/2026-11-mille-tables.jpg", legende: "Mille tables & une raquette", album: "vie-du-club" },
+{ src: "img/galerie/2026-11-critérium-01.jpg", album: "competition", format: "vertical", legende: "" },
 ```
 
-`album` : `competition`, `entrainement`, `vie-du-club` ou `stage` (liste `ALBUMS` dans `js/donnees.js`). Les 5 premières photos de la liste apparaissent sur l'accueil.
+- `album` : `competition`, `entrainement`, `vie-du-club` ou `stage`.
+- `format` : `"horizontal"` ou `"vertical"` (un carré compte comme horizontal). Laissé vide, le site devine tout seul en regardant la photo.
+- `legende` : le texte sous la photo agrandie. Laissé vide, c'est la légende de l'album (définie dans `ALBUMS`).
+
+Les photos s'assemblent en puzzle : une verticale prend une colonne entière, les horizontales vont par deux l'une sur l'autre ou seules en grand. Sans verticale, la mise en page alterne grande photo et paire.
+Chaque album montre 4 photos sur la page Photos ; au-delà, la quatrième est grisée avec « +N » et ouvre l'album complet (`photos.html#competition`). L'accueil montre les 4 premières photos de la liste.
 
 ## Avant d'ouvrir le site au public
 
 - [ ] Remplacer les lignes « Exemple » de `resultats.html`.
 - [ ] Compléter la présentation (histoire, bureau) dans `presentation.html`.
 - [ ] Faire relire les mentions légales par le responsable de la publication.
-- [ ] Mettre `brouillon: false` dans `js/donnees.js` : l'étiquette « Version de travail » et les rappels « À compléter » disparaissent.
+- [ ] Mettre `brouillon: false` dans `js/donnees.js` : les rappels « À compléter » disparaissent.
 
 ## Tester en local
 
