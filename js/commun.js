@@ -226,29 +226,98 @@ const ASB = (() => {
   }
 
   /* ---------- Photos ---------- */
-  /* Mosaïque de l'accueil : [colonnes, lignes] sur ordinateur (6 colonnes), puis sur téléphone (2 colonnes).
-     Les cases gardent à peu près le format 4:3 des photos pour ne pas les rogner. */
-  const MOSAIQUE = {
-    1: [[6, 3, 2, 2]],
-    2: [[3, 2, 2, 2], [3, 2, 2, 2]],
-    3: [[4, 2, 2, 2], [2, 1, 1, 1], [2, 1, 1, 1]],
-    4: [[3, 2, 2, 2], [3, 2, 1, 1], [3, 2, 1, 1], [3, 2, 2, 2]],
-    5: [[4, 2, 2, 2], [2, 1, 1, 1], [2, 1, 1, 1], [3, 2, 1, 1], [3, 2, 1, 1]]
-  };
-  const dispositions = (n) => (MOSAIQUE[Math.min(n, 5)] || []).slice(0, n).map(([dc, dr, mc, mr]) => ({ d: [dc, dr], m: [mc, mr] }));
-
-  function tuile(p, i, disp) {
-    const style = `--i:${i % 6}` + (disp ? `;--d-c:${disp.d[0]};--d-r:${disp.d[1]};--m-c:${disp.m[0]};--m-r:${disp.m[1]}` : "");
-    return p
-      ? `<button class="ph" type="button" data-i="${i}" data-r="clip" style="${style}" aria-label="Agrandir : ${esc(p.legende || "photo")}"><img src="${esc(p.src)}" alt="${esc(p.legende || "")}"></button>`
-      : `<div class="ph" data-r="clip" style="${style}" role="img" aria-label="Emplacement de photo"><span>Placeholder</span></div>`;
+  const album = (cle) => ALBUMS.find((a) => a.cle === cle);
+  function legendeDe(p) {
+    if (!p) return "";
+    const propre = String(p.legende || "").trim();
+    return propre || (album(p.album) || {}).legende || "Photo du club";
   }
-  function grille(conteneur, photos, nbVides, type) {
-    const cases = photos.length ? photos : Array(nbVides).fill(null);
-    const disp = type === "mosaique" ? dispositions(cases.length) : [];
-    conteneur.innerHTML = cases.map((p, i) => tuile(p, i, disp[i])).join("");
-    $$("button.ph", conteneur).forEach((b) => b.addEventListener("click", () => ouvrirVisio(photos, Number(b.dataset.i))));
+
+  /* Orientation : celle écrite dans PHOTOS, sinon devinée en regardant l'image */
+  const formats = new Map();
+  function formatEcrit(p) {
+    const f = String(p.format || "").trim().toLowerCase();
+    if (["vertical", "verticale", "portrait"].includes(f)) return "v";
+    if (["horizontal", "horizontale", "paysage", "carre", "carré"].includes(f)) return "h";
+    return null;
+  }
+  function mesurer(p) {
+    const ecrit = formatEcrit(p);
+    if (ecrit) return Promise.resolve(ecrit);
+    if (formats.has(p.src)) return formats.get(p.src);
+    const promesse = new Promise((ok) => {
+      const img = new Image();
+      const fin = (f) => { clearTimeout(minuteur); ok(f); };
+      const minuteur = setTimeout(() => fin("h"), 4000);
+      img.onload = () => fin(img.naturalHeight > img.naturalWidth * 1.05 ? "v" : "h");
+      img.onerror = () => fin("h");
+      img.src = p.src;
+    });
+    formats.set(p.src, promesse);
+    return promesse;
+  }
+  const avecFormats = (photos) => Promise.all(photos.map((p) => mesurer(p).then((f) => ({ p, f }))));
+
+  /* Puzzle : une bande de 4 photos au plus.
+     Chaque vertical prend une colonne pleine hauteur ; les horizontales vont par deux, l'une sur l'autre,
+     ou seules en grand. Sans vertical, la bande alterne grande photo et paire empilée. */
+  function colonnes(tuiles, miroir) {
+    const v = tuiles.filter((t) => t.f === "v");
+    const h = tuiles.filter((t) => t.f !== "v");
+    const groupesH = h.length === 0 ? []
+      : h.length === 1 ? [[h[0]]]
+      : h.length === 2 ? (v.length ? [[h[0], h[1]]] : [[h[0]], [h[1]]])
+      : h.length === 3 ? [[h[0], h[1]], [h[2]]]
+      : [[h[0]], [h[1], h[2]], [h[3]]];
+    const cols = [];
+    if (v.length) cols.push({ type: "v", tuiles: [v[0]] });
+    groupesH.forEach((g) => cols.push({ type: g.length === 2 ? "paire" : "grande", tuiles: g }));
+    v.slice(1).forEach((t) => cols.push({ type: "v", tuiles: [t] }));
+    return miroir ? cols.reverse() : cols;
+  }
+  const LARGEUR = { v: 0.75, paire: 0.67, grande: 1.33 }; // largeur d'une colonne pour une hauteur de 1
+
+  function htmlTuile(t, options) {
+    if (!t.p) return `<div class="ph" role="img" aria-label="Emplacement de photo"><span>Placeholder</span></div>`;
+    const leg = legendeDe(t.p);
+    if (options.plus && t === options.derniere) {
+      return `<a class="ph ph-plus" href="${esc(options.plus.lien)}" aria-label="${esc(options.plus.libelle)}"><img src="${esc(t.p.src)}" alt=""><span class="ph-plus-n" aria-hidden="true">+${options.plus.n}</span></a>`;
+    }
+    return `<button class="ph" type="button" data-i="${t.i}" aria-label="Agrandir : ${esc(leg)}"><img src="${esc(t.p.src)}" alt="${esc(leg)}"${options.differe ? ' loading="lazy"' : ""}></button>`;
+  }
+  function htmlBande(tuiles, options = {}, k = 0) {
+    const cols = colonnes(tuiles, options.miroir);
+    const derniereCol = cols[cols.length - 1];
+    const derniere = derniereCol ? derniereCol.tuiles[derniereCol.tuiles.length - 1] : null;
+    const somme = cols.reduce((t, c) => t + LARGEUR[c.type], 0);
+    return `<div class="bande" data-r="clip" style="--i:${k % 4};--s:${somme.toFixed(2)}">${cols.map((c) =>
+      `<div class="col col-${c.type}" style="--l:${LARGEUR[c.type]}">${c.tuiles.map((t) => htmlTuile(t, { ...options, derniere })).join("")}</div>`).join("")}</div>`;
+  }
+  function brancher(conteneur, photos) {
+    $$("button.ph[data-i]", conteneur).forEach((b) => b.addEventListener("click", () => ouvrirVisio(photos, Number(b.dataset.i))));
     observer(conteneur);
+  }
+
+  /* Aperçu : 4 photos au plus ; au-delà, la dernière est grisée avec « +N » et mène à la suite. */
+  async function apercu(conteneur, photos, suite) {
+    if (!photos.length) {
+      conteneur.innerHTML = htmlBande([{ f: "h" }, { f: "h" }, { f: "h" }].map((t, i) => ({ ...t, p: null, i })));
+      observer(conteneur);
+      return;
+    }
+    const tuiles = (await avecFormats(photos.slice(0, 4))).map((t, i) => ({ ...t, i }));
+    const plus = photos.length > 4 && suite ? { lien: suite.lien, n: photos.length - 4, libelle: suite.libelle } : null;
+    conteneur.innerHTML = htmlBande(tuiles, { plus });
+    brancher(conteneur, photos);
+  }
+
+  /* Galerie complète : des bandes de 4, une sur deux en miroir pour casser la répétition. */
+  async function galerie(conteneur, photos) {
+    const tuiles = (await avecFormats(photos)).map((t, i) => ({ ...t, i }));
+    const bandes = [];
+    for (let k = 0; k * 4 < tuiles.length; k++) bandes.push(htmlBande(tuiles.slice(k * 4, k * 4 + 4), { miroir: k % 2 === 1, differe: k > 0 }, k));
+    conteneur.innerHTML = bandes.join("");
+    brancher(conteneur, photos);
   }
 
   let visio = { liste: [], i: 0 };
@@ -275,8 +344,10 @@ const ASB = (() => {
     const p = visio.liste[visio.i];
     if (!p) return;
     $("#visio-img").src = p.src;
-    $("#visio-img").alt = p.legende || "";
-    $("#visio-legende").textContent = p.legende || "";
+    const leg = legendeDe(p);
+    const nomAlbum = (album(p.album) || {}).nom;
+    $("#visio-img").alt = leg;
+    $("#visio-legende").innerHTML = `${nomAlbum ? `<span class="visio-album">${esc(nomAlbum)}</span>` : ""}${esc(leg)}`;
     $("#visio-compte").textContent = `${visio.i + 1} / ${visio.liste.length}`;
   }
   function ouvrirVisio(liste, i) {
@@ -312,8 +383,6 @@ const ASB = (() => {
     $$("[data-site]").forEach((el) => { const v = lireChemin(el.dataset.site); if (v != null && v !== "") el.textContent = v; });
     $$("[data-site-lien]").forEach((el) => { const v = lireChemin(el.dataset.siteLien); if (v) el.href = v; });
     $$("[data-brouillon]").forEach((el) => { el.hidden = !SITE.brouillon; });
-    const etiquette = $("#etiquette");
-    if (etiquette) etiquette.hidden = !SITE.brouillon;
     const pastille = $("#pastille");
     if (pastille) pastille.innerHTML = SITE.logo ? `<img src="${esc(SITE.logo)}" alt="">` : esc(SITE.sigle);
   }
@@ -553,7 +622,7 @@ const ASB = (() => {
     $, $$, esc, cap, borne, rappel, telLien,
     lire, versIso, aujourdhui, ecartJours, debutMois, f, premier, heure, minutes, plage,
     evenements, aVenir, passes, duJour, typeDe, dateLongue, aLaUne, quand, lienAgenda, flip, ligne, parMois,
-    retrecir, horaires, resumeHoraires, alerteHoraires, itineraires, carteLieu, observer, ajuster, grille, ouvrirVisio, ICONES,
+    retrecir, horaires, resumeHoraires, alerteHoraires, itineraires, carteLieu, observer, ajuster, apercu, galerie, legendeDe, ouvrirVisio, ICONES,
     auDefilement, aLaMiseEnPage, surDefilement
   };
 })();

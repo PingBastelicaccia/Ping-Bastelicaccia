@@ -67,7 +67,7 @@
     + bloc("Adhésion", s.adhesion ? esc(s.adhesion) : "Tarifs et inscription : renseignements auprès du club.", 3);
 
   /* Photos */
-  ASB.grille($("#accueil-photos"), PHOTOS.slice(0, 5), 5, "mosaique");
+  ASB.apercu($("#accueil-photos"), PHOTOS, { lien: "photos.html", libelle: `Voir les ${PHOTOS.length} photos` });
 
   /* Table en 3D : elle bascule pendant qu'on descend */
   const hero = $("#hero");
