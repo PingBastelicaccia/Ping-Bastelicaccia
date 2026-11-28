@@ -348,23 +348,71 @@ button.cal-jour[aria-pressed="true"]{border-color:var(--balle);background:var(--
 .mk-coupe{color:var(--t-coupe);transform:rotate(45deg) scale(.86);border-radius:1px}
 .mk-club{color:var(--t-club);background:none;box-shadow:inset 0 0 0 2px currentColor;border-radius:50%}
 
-/* ---------- Résultats ---------- */
+/* ---------- Résultats ----------
+   Une ligne par compétition, repliée. La date en grand à gauche, le nom et le lieu
+   au centre, les médailles à droite : on voit le bilan sans rien ouvrir. */
+.res{--or:#F2C14E;--argent:#CBD5E3;--bronze:#D9925E;--col-date:4.25rem;--ecart:1.25rem}
+.res-outils{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1rem 1.25rem;margin-top:clamp(1.75rem,4vw,2.75rem);scroll-margin-top:6rem}
+.res-cherche{flex:1 1 16rem;max-width:24rem}
+.res-cherche label{display:block;margin-bottom:.45rem;font-size:.9rem;font-weight:600;color:var(--gris)}
+.champ{position:relative;display:block}
+.champ svg{position:absolute;left:1rem;top:50%;width:1.15rem;height:1.15rem;transform:translateY(-50%);fill:none;stroke:var(--gris);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.champ input{width:100%;height:2.9rem;padding:0 1rem 0 2.7rem;border:1px solid var(--trait);border-radius:999px;background:var(--fond-2);color:var(--craie);font:inherit;transition:border-color .3s}
+.champ input::placeholder{color:#8293B2}
+.champ input:hover{border-color:rgba(244,246,250,.4)}
+.champ input:focus-visible{border-color:var(--balle);outline-offset:2px}
+.res-outils .pager{margin-left:auto}
+.res-compte{margin-top:1rem;color:var(--gris);font-variant-numeric:tabular-nums}
+.res-compte:empty{margin-top:0}
+.res-vide{margin-top:1.5rem;padding:1.5rem 0;border-top:1px solid var(--craie);color:var(--gris)}
+
+.res-saison{margin-top:clamp(1.5rem,4vw,2.5rem)}
+.res-saison + .res-saison{margin-top:clamp(2.5rem,6vw,4rem)}
+.res-saison-tete{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem 1.5rem;padding-bottom:.85rem;border-bottom:1px solid var(--craie)}
+.res-saison-tete h2{font-weight:800;font-stretch:112%;font-size:clamp(1.3rem,2.4vw,1.7rem);line-height:1.15;letter-spacing:-.02em}
+.res-saison-tete p{color:var(--gris)}
+
+.comp{border-bottom:1px solid var(--trait)}
+.comp-tete{margin:0;font:inherit}
+.comp-btn{display:grid;grid-template-columns:var(--col-date) minmax(0,1fr) auto 1.5rem;align-items:center;gap:var(--ecart);width:100%;padding:1.05rem .75rem;border:0;background:transparent;text-align:left;cursor:pointer;transition:background-color .3s}
+.comp-btn:hover{background:var(--fond-2)}
+.comp-btn:focus-visible{outline-offset:-3px}
+.comp-date{display:flex;flex-direction:column;line-height:1}
+.comp-jour{font-size:2.15rem;font-weight:800;font-stretch:125%;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.comp-mois{margin-top:.3rem;font-size:.85rem;color:var(--gris)}
+.comp-titre{display:block;font-weight:700;font-size:1.1rem;line-height:1.3;text-wrap:balance}
+.comp-meta{display:block;margin-top:.2rem;font-size:.92rem;color:var(--gris)}
+.comp-resume{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem;font-size:.88rem;color:var(--gris);white-space:nowrap}
+.meds{display:flex;gap:4px}
+.med{display:block;width:.78rem;height:.78rem;border-radius:50%}
+.med-1{background:var(--or)}
+.med-2{background:var(--argent)}
+.med-3{background:var(--bronze)}
+.chevron{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s var(--sortie)}
+.comp.ouverte .chevron{transform:rotate(180deg)}
+
+/* Le détail se déplie en hauteur, sans calcul en JS */
+.comp-corps{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--sortie)}
+.comp.ouverte .comp-corps{grid-template-rows:1fr}
+.comp-int{min-height:0;overflow:hidden}
+html:not(.anim) .comp-corps,html:not(.anim) .chevron{transition:none}
+.comp-detail{padding:0 .75rem 1.4rem calc(.75rem + var(--col-date) + var(--ecart))}
+/* Sans poule : la liste se lit de haut en bas, colonne après colonne */
+.joueurs-colonnes{columns:15rem;column-gap:2.5rem}
+/* Avec poules : une colonne par poule, chacune avec son classement */
+.groupes{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:1.4rem 2.5rem}
+.groupe h4{margin:0 0 .15rem;padding-top:.35rem;font-size:.95rem;font-weight:700;color:var(--gris)}
+.joueur{display:flex;align-items:center;gap:.8rem;min-width:0;padding:.5rem 0;border-top:1px solid rgba(244,246,250,.08);break-inside:avoid}
+.j-nom{min-width:0;font-weight:700;overflow-wrap:anywhere}
+.j-nom mark{padding:0 .05em;border-radius:2px;background:rgba(245,154,35,.28);color:inherit}
+.j-info{flex:none;margin-left:auto;padding:.12rem .6rem;border-radius:999px;background:rgba(244,246,250,.08);font-size:.8rem;color:#C6D1E4;white-space:nowrap}
+
+.place{flex:none;display:inline-grid;place-items:center;min-width:2.6rem;height:2rem;padding:0 .55rem;border:1px solid var(--trait);border-radius:999px;font-weight:700;font-size:.95rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.place-1{border-color:var(--or);background:var(--or);color:var(--fond)}
+.place-2{border-color:var(--argent);background:var(--argent);color:var(--fond)}
+.place-3{border-color:var(--bronze);background:var(--bronze);color:var(--fond)}
+
 .res-barre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 2rem;margin-top:1rem}
-.res-compte{color:var(--gris);font-variant-numeric:tabular-nums}
-.tableau{margin-top:1rem;overflow-x:auto;border-top:1px solid var(--craie);scroll-margin-top:6rem}
-.tableau table{width:100%;min-width:34rem;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.tableau th{padding:.9rem .75rem;text-align:left;font-size:.875rem;font-weight:700;color:var(--gris);border-bottom:1px solid var(--trait);white-space:nowrap}
-.tableau td{padding:.8rem .75rem;border-bottom:1px solid var(--trait);vertical-align:middle}
-.tableau tbody tr{transition:background-color .3s}
-.tableau tbody tr:hover{background:var(--fond-2)}
-.tableau .col-date{width:8.5rem;white-space:nowrap;color:var(--gris)}
-.tableau .col-prenom{font-weight:700}
-.tableau .col-place{width:6rem;text-align:right}
-.tableau th.col-place{text-align:right}
-.place{display:inline-grid;place-items:center;min-width:2.6rem;height:2.1rem;padding:0 .55rem;border:1px solid var(--trait);border-radius:999px;font-weight:700;white-space:nowrap}
-.place-1{border-color:var(--balle);background:var(--balle);color:var(--fond)}
-.place-2,.place-3{border-color:var(--craie)}
-.tableau tr.nouvelle-comp td{border-top:1px solid rgba(244,246,250,.35)}
 .res-bas{justify-content:flex-end;margin-top:1.2rem}
 .pager{display:flex;align-items:center;gap:.4rem}
 .pager .btn-rond{width:2.6rem;height:2.6rem}
@@ -372,13 +420,17 @@ button.cal-jour[aria-pressed="true"]{border-color:var(--balle);background:var(--
 .pager-saisie input{width:3.4rem;height:2.6rem;padding:0 .4rem;border:1px solid var(--trait);border-radius:999px;background:var(--fond-2);color:var(--craie);font:inherit;font-weight:700;text-align:center;-moz-appearance:textfield;appearance:textfield}
 .pager-saisie input::-webkit-outer-spin-button,.pager-saisie input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .pager-saisie input:hover{border-color:var(--craie)}
-.date-mobile{display:none}
+
 @media (max-width:40rem){
-  .tableau table{min-width:0}
-  .tableau .col-date{display:none}
-  .date-mobile{display:block;margin-top:.15rem;font-size:.85rem;color:var(--gris)}
-  .tableau td,.tableau th{padding-inline:.5rem}
-  .tableau .col-place{width:4.5rem}
+  .res{--col-date:2.9rem;--ecart:.9rem}
+  .res-cherche{flex-basis:100%;max-width:none}
+  .comp-btn{grid-template-columns:var(--col-date) minmax(0,1fr) 1.3rem;row-gap:.45rem;padding:1rem .35rem}
+  .comp-date{grid-row:1 / span 2;align-self:start}
+  .comp-jour{font-size:1.8rem}
+  .comp-resume{grid-column:2;grid-row:2;flex-direction:row;align-items:center;gap:.55rem;white-space:normal}
+  .chevron{grid-column:3;grid-row:1 / span 2}
+  .comp-detail{padding:0 .35rem 1.2rem}
+  .groupes{grid-template-columns:1fr;gap:1.1rem}
 }
 .exemple{margin-top:1rem}
 
