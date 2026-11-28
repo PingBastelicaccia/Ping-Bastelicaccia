@@ -55,7 +55,7 @@ const SITE = {
       { debut: "09:00", fin: "10:30", groupe: "Compétition adultes et jeunes" },
       { debut: "10:30", fin: "12:00", groupe: "Compétition enfants" } ] }
   ],
-  messageHoraires: "Ces horaires valent pour une semaine normale. Vacances scolaires, compétition, salle indisponible : vérifiez les actualités du club sur Facebook ou Instagram avant de venir.",
+  messageHoraires: "Ces horaires valent pour une semaine normale. Vacances scolaires, compétition : vérifiez les actualités du club sur Facebook ou Instagram avant de venir.",
 
   adhesion: "",               // ex. "Licence loisir : … €. Licence compétition : … €. Certificat médical demandé."
   liens: {
@@ -141,8 +141,8 @@ const ALBUMS = [
    album : la clé d'une sous-galerie ci-dessus. Une sous-galerie vide affiche des cases « Placeholder ».
    Les 5 premières photos de la liste apparaissent sur l'accueil. */
 const PHOTOS = [
-  { src: "img/galerie/image_1.jpeg", legende: "Photo du club", album: "vie-du-club" },
-  { src: "img/galerie/image_2.jpeg", legende: "Photo du club", album: "vie-du-club" },
+  { src: "img/galerie/image_1.jpeg", legende: "Photo du club", album: "competition" },
+  { src: "img/galerie/image_2.jpeg", legende: "Photo du club", album: "competition" },
   { src: "img/galerie/image_3.jpeg", legende: "Photo du club", album: "vie-du-club" },
   { src: "img/galerie/image_4.jpeg", legende: "Photo du club", album: "vie-du-club" }
 ];
