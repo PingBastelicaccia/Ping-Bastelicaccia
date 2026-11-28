@@ -44,18 +44,20 @@
      RÉSULTATS DES MATCHS : la seule partie à modifier sur cette page.
 
      1. Une ligne qui commence par == ouvre une compétition :
-            == date ; nom de la compétition
-        La date s'écrit 2026-11-15 ou 15/11/2026.
+            == date ; nom de la compétition ; lieu
+        La date s'écrit 2026-11-15 ou 15/11/2026. Le lieu est facultatif :
+        s'il manque, une ville écrite à la fin du nom est reconnue toute
+        seule (« Critérium régional, Borgo » ou « Top jeunes Sartène »).
      2. En dessous, une ligne par joueur :
             prénom ; place
+        Une précision entre parenthèses après le prénom (poule, tableau)
+        s'affiche en petite étiquette : Sacha (poule 1) ; 3
         Tu peux coller directement deux colonnes copiées d'un tableur
         (prénom puis place) : la tabulation est acceptée à la place du « ; ».
      3. Les lignes qui commencent par # sont ignorées (notes, brouillon).
 
-     L'ordre n'a pas d'importance : le site trie du plus récent au plus
-     ancien et affiche 30 lignes par page (flèches en haut et en bas).
-
-     Les lignes « Exemple » ci-dessous sont à supprimer.
+     L'ordre n'a pas d'importance : le site regroupe par compétition, de la
+     plus récente à la plus ancienne, et affiche 8 compétitions par page.
      ===================================================================== -->
 <script type="text/plain" id="resultats-donnees">
 == 2026-09-26 ; Top 12, Bonifacio
@@ -115,18 +117,20 @@ Martin (Elite4) ; 9
 <div class="wrap">
   <header class="vue-tete">
     <h1 data-r="mots">Résultats</h1>
-    <p class="chapo" data-r style="--i:2">Les places obtenues par les joueurs du club en compétition, de la plus récente à la plus ancienne.</p>
+    <p class="chapo" data-r style="--i:2">Les places obtenues par les joueurs du club, compétition par compétition. Touche une compétition pour voir le détail.</p>
   </header>
-  <section aria-labelledby="t-tableau">
-    <h2 class="vh" id="t-tableau">Tableau des résultats</h2>
+  <section class="res" aria-label="Résultats par compétition">
     <p class="a-completer exemple" id="res-exemple" hidden>Résultats d'exemple : remplace-les par les vrais dans resultats.html.</p>
-    <div class="res-barre" id="res-haut"><p class="res-compte" id="res-compte" role="status"></p><nav class="pager" id="pager-haut" aria-label="Pages des résultats, en haut"></nav></div>
-    <div class="tableau" id="tableau" role="region" aria-labelledby="t-tableau" tabindex="0">
-      <table>
-        <thead><tr><th scope="col" class="col-date">Date</th><th scope="col">Compétition</th><th scope="col" class="col-prenom">Prénom</th><th scope="col" class="col-place">Place</th></tr></thead>
-        <tbody id="res-lignes"></tbody>
-      </table>
+    <div class="res-outils" id="res-haut">
+      <form class="res-cherche" role="search">
+        <label for="res-recherche">Chercher un joueur</label>
+        <span class="champ"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="res-recherche" type="search" placeholder="Prénom" autocomplete="off" spellcheck="false"></span>
+      </form>
+      <button class="chip" id="res-tout" type="button">Tout ouvrir</button>
+      <nav class="pager" id="pager-haut" aria-label="Pages des résultats, en haut"></nav>
     </div>
+    <p class="res-compte" id="res-compte" role="status"></p>
+    <div class="res-liste" id="res-liste"></div>
     <div class="res-barre res-bas"><nav class="pager" id="pager-bas" aria-label="Pages des résultats, en bas"></nav></div>
   </section>
 </div>
