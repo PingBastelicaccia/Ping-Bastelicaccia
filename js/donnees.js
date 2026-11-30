@@ -155,7 +155,7 @@ const PHOTOS = [
   { src: "img/galerie/stagehallowen.jpeg", album: "stage", format: "horizontal", legende: "Récompense stage Halloween" },
   { src: "img/galerie/image_2.jpeg", album: "competition", format: "horizontal", legende: "1er journée Critérium Jeune" },
   { src: "img/galerie/image_3.jpeg", album: "competition", format: "horizontal", legende: "1er journée Critérium Jeune" },
-  { src: "img/galerie/WhatsApp Image 2026-10-09 at 07.27.27.jpeg", album: "vie-du-club", format: "horizontal", legende: "Journée Alzheimer" },
+  { src: "img/galerie/alheizer.jpeg", album: "vie-du-club", format: "horizontal", legende: "Journée Alzheimer" },
   { src: "img/galerie/WhatsApp Image 2026-10-09 at 07.27.27.jpeg", album: "vie-du-club", format: "horizontal", legende: "Visite de la FFTT" },
   { src: "img/galerie/WhatsApp Image 2026-10-09 at 07.27.27.jpeg", album: "vie-du-club", format: "vertical", legende: "cadeau de la Marie de Bastelicaccia" },
   { src: "img/galerie/image_4.jpeg", album: "competition", format: "horizontal", legende: "1er journée Critérium Jeune" }
